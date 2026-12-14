@@ -1,0 +1,45 @@
+name: Build and Deploy to k3s (GHCR)
+
+on:
+  push:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/mounish-k13/k8s-platform-app:${{ github.sha }}
+            ghcr.io/mounish-k13/k8s-platform-app:latest
+
+      - name: Deploy to k3s via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            kubectl set image deployment/ai-monitor \
+              ai-monitor=ghcr.io/mounish-k13/k8s-platform-app:${{ github.sha }} \
+              -n default
+            kubectl rollout status deployment/ai-monitor -n default --timeout=120s
