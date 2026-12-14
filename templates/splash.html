@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Initializing AI Platform...</title>
+
+<meta http-equiv="refresh" content="3;url=/dashboard-ui">
+
+<style>
+
+body{
+    margin:0;
+    height:100vh;
+    background:#0f172a;
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    font-family:Arial,sans-serif;
+}
+
+.robot{
+    font-size:100px;
+    animation:bounce 1s infinite;
+}
+
+h1{
+    margin-top:20px;
+    font-size:40px;
+}
+
+.status{
+    margin-top:20px;
+    font-size:20px;
+    color:#94a3b8;
+}
+
+.progress{
+    width:400px;
+    height:25px;
+    background:#1e293b;
+    border-radius:20px;
+    overflow:hidden;
+    margin-top:30px;
+}
+
+.fill{
+    height:100%;
+    width:0%;
+    background:#22c55e;
+    animation:load 3s linear forwards;
+}
+
+.loading{
+    margin-top:15px;
+    color:#22c55e;
+    font-size:18px;
+}
+
+@keyframes load{
+    from{width:0%;}
+    to{width:100%;}
+}
+
+@keyframes bounce{
+    0%{transform:translateY(0);}
+    50%{transform:translateY(-10px);}
+    100%{transform:translateY(0);}
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="robot">🤖</div>
+
+<h1>AI-Powered Self-Healing Kubernetes Platform</h1>
+
+<div class="status">
+Initializing AI Engine...
+</div>
+
+<div class="progress">
+    <div class="fill"></div>
+</div>
+
+<div class="loading">
+Loading Dashboard...
+</div>
+
+</body>
+</html>

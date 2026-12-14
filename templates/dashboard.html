@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AI-Powered Self-Healing Kubernetes Platform</title>
+
+<style>
+
+body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    background:#F5F5DC;
+}
+
+/* Navbar */
+
+.navbar{
+    background:#2E8B57;
+    padding:15px;
+    text-align:center;
+}
+
+.navbar a{
+    color:white;
+    text-decoration:none;
+    margin:0 20px;
+    font-size:18px;
+    font-weight:bold;
+}
+
+.navbar a:hover{
+    color:#F5F5DC;
+}
+
+/* Header */
+
+.header{
+    text-align:center;
+    padding:20px;
+}
+
+.header h1{
+    color:#2E8B57;
+}
+
+/* Cards */
+
+.container{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:20px;
+    padding:20px;
+}
+
+.card{
+    background:white;
+    border-radius:15px;
+    padding:20px;
+    text-align:center;
+    box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+.card h2{
+    color:#2E8B57;
+}
+
+.value{
+    font-size:40px;
+    font-weight:bold;
+    margin-top:10px;
+}
+
+/* Buttons */
+
+.actions{
+    text-align:center;
+    margin:30px;
+}
+
+.btn{
+    background:#2E8B57;
+    color:white;
+    border:none;
+    padding:15px 25px;
+    border-radius:10px;
+    font-size:16px;
+    cursor:pointer;
+    margin:10px;
+}
+
+.btn:hover{
+    background:#246b45;
+}
+
+/* Footer */
+
+.footer{
+    text-align:center;
+    padding:20px;
+    color:#555;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- Navigation -->
+
+<div class="navbar">
+    <a href="/">Home</a>
+    <a href="/deploy">Deploy App</a>
+    <a href="/dashboard-ui">Dashboard</a>
+    <a href="/incidents">Incidents</a>
+</div>
+
+<!-- Header -->
+
+<div class="header">
+    <h1>🤖 AI-Powered Self-Healing Kubernetes Platform</h1>
+</div>
+
+<!-- Dashboard Cards -->
+
+<div class="container">
+
+    <div class="card">
+        <h2>Cluster Health</h2>
+        <div class="value">{{health}}</div>
+    </div>
+
+    <div class="card">
+        <h2>Total Incidents</h2>
+        <div class="value">{{total}}</div>
+    </div>
+
+    <div class="card">
+        <h2>Critical Incidents</h2>
+        <div class="value">{{critical}}</div>
+    </div>
+
+    <div class="card">
+        <h2>CPU Usage</h2>
+        <div class="value">{{cpu}}</div>
+    </div>
+
+    <div class="card">
+        <h2>Memory Usage</h2>
+        <div class="value">{{memory}}</div>
+    </div>
+
+    <div class="card">
+        <h2>Pods</h2>
+        <div class="value">{{pods}}</div>
+    </div>
+
+    <div class="card">
+        <h2>Restarts</h2>
+        <div class="value">{{restarts}}</div>
+    </div>
+
+    <div class="card">
+        <h2>Last Action</h2>
+        <div class="value">{{action}}</div>
+    </div>
+
+</div>
+
+<!-- Buttons -->
+
+<div class="actions">
+
+    <a href="/deploy">
+        <button class="btn">
+            🚀 Deploy Application
+        </button>
+    </a>
+
+    <a href="/incidents">
+        <button class="btn">
+            📋 View Incidents
+        </button>
+    </a>
+
+</div>
+
+<!-- Footer -->
+
+<div class="footer">
+    AI-Based Monitoring | Anomaly Detection | Auto Remediation
+</div>
+
+</body>
+</html>
+

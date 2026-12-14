@@ -1,0 +1,824 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+from flask import Flask, render_template, jsonify, request
+from flask_cors import CORS
+import pandas as pd
+import os
+import zipfile
+import shutil
+
+app = Flask(__name__)
+CORS(app)
+
+UPLOAD_FOLDER = "uploads"
+DEPLOY_FOLDER = "deployments"
+
+app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+os.makedirs(DEPLOY_FOLDER, exist_ok=True)
+
+
+# =========================
+# PROJECT DETECTOR
+# =========================
+
+def detect_project(project_path):
+
+    result = {
+        "frontend": "Unknown",
+        "backend": "Unknown",
+        "database": "Unknown",
+        "type": "Unknown"
+    }
+
+    for root, dirs, files in os.walk(project_path):
+
+        if "package.json" in files:
+
+            if "frontend" in root.lower():
+                result["frontend"] = "React"
+
+            if "backend" in root.lower():
+                result["backend"] = "Node.js"
+
+        if "server.js" in files:
+            result["backend"] = "Node.js"
+
+    if (
+        result["frontend"] == "React"
+        and
+        result["backend"] == "Node.js"
+    ):
+        result["database"] = "MongoDB"
+        result["type"] = "MERN Stack"
+
+    return result
+
+
+# =========================
+# HOME
+# =========================
+
+@app.route("/")
+def home():
+    return render_template("splash.html")
+
+
+# =========================
+# DASHBOARD
+# =========================
+
+@app.route("/dashboard-ui")
+def dashboard_ui():
+
+    try:
+        incidents = pd.read_csv("logs/incidents.csv")
+
+        total = len(incidents)
+
+        critical = len(
+            incidents[
+                incidents["severity"] == "CRITICAL"
+            ]
+        )
+
+        action = incidents.iloc[-1]["action"]
+
+        health = (
+            "CRITICAL"
+            if critical > 0
+            else "HEALTHY"
+        )
+
+    except:
+        total = 0
+        critical = 0
+        action = "NONE"
+        health = "HEALTHY"
+
+    try:
+        metrics = pd.read_csv("data/metrics.csv")
+
+        latest = metrics.iloc[-1]
+
+        cpu = latest["cpu"]
+        memory = latest["memory"]
+        pods = latest["pods"]
+        restarts = latest["restarts"]
+
+    except:
+        cpu = 0
+        memory = 0
+        pods = 0
+        restarts = 0
+
+    return render_template(
+        "index.html",
+        health=health,
+        total=total,
+        critical=critical,
+        action=action,
+        cpu=cpu,
+        memory=memory,
+        pods=pods,
+        restarts=restarts
+    )
+
+
+# =========================
+# DEPLOY PAGE
+# =========================
+
+@app.route("/deploy")
+def deploy():
+    return render_template("deploy.html")
+
+
+# =========================
+# FILE UPLOAD
+# =========================
+
+@app.route("/upload", methods=["POST"])
+def upload():
+
+    appname = request.form["appname"]
+    project_type = request.form["project_type"]
+
+    file = request.files["source"]
+
+    zip_path = os.path.join(
+        UPLOAD_FOLDER,
+        file.filename
+    )
+
+    file.save(zip_path)
+
+    deploy_path = os.path.join(
+        DEPLOY_FOLDER,
+        appname
+    )
+
+    if os.path.exists(deploy_path):
+        shutil.rmtree(deploy_path)
+
+    os.makedirs(deploy_path)
+
+    with zipfile.ZipFile(zip_path, "r") as zip_ref:
+        zip_ref.extractall(deploy_path)
+
+    info = detect_project(deploy_path)
+
+    return f"""
+    <h1>Project Uploaded Successfully</h1>
+
+    <p>Project Name: {appname}</p>
+
+    <p>Selected Type: {project_type}</p>
+
+    <hr>
+
+    <h2>Detected Project</h2>
+
+    <p>Frontend: {info['frontend']}</p>
+
+    <p>Backend: {info['backend']}</p>
+
+    <p>Database: {info['database']}</p>
+
+    <p>Project Type: {info['type']}</p>
+
+    <p>Status: Ready For Deployment</p>
+
+    <br>
+
+    <a href="/dashboard-ui">
+        Open Dashboard
+    </a>
+    """
+
+
+# =========================
+# MONITORING
+# =========================
+
+@app.route("/monitoring")
+def monitoring():
+
+    try:
+        metrics = pd.read_csv(
+            "data/metrics.csv"
+        )
+
+        return metrics.tail(20).to_html(
+            index=False
+        )
+
+    except:
+        return "<h2>No Monitoring Data Available</h2>"
+
+
+# =========================
+# INCIDENTS
+# =========================
+
+@app.route("/incidents")
+def incidents():
+
+    try:
+        incidents = pd.read_csv(
+            "logs/incidents.csv"
+        )
+
+        return incidents.to_html(
+            index=False
+        )
+
+    except:
+        return "<h2>No Incidents Found</h2>"
+
+
+# =========================
+# RECOMMENDATIONS
+# =========================
+
+@app.route("/recommendations")
+def recommendations():
+
+    try:
+        incidents = pd.read_csv(
+            "logs/incidents.csv"
+        )
+
+        action = incidents.iloc[-1]["action"]
+
+    except:
+        action = "NO_ACTION"
+
+    return f"""
+    <h1>AI Recommendation</h1>
+
+    <h2>{action}</h2>
+
+    <p>
+    Generated by the anomaly
+    detection engine.
+    </p>
+    """
+
+
+# =========================
+# JSON API
+# =========================
+
+@app.route("/dashboard")
+def dashboard():
+
+    try:
+
+        df = pd.read_csv(
+            "logs/incidents.csv"
+        )
+
+        total_incidents = len(df)
+
+        critical_incidents = len(
+            df[df["severity"] == "CRITICAL"]
+        )
+
+        recent_action = df.iloc[-1]["action"]
+
+        cluster_health = (
+            "CRITICAL"
+            if critical_incidents > 0
+            else "HEALTHY"
+        )
+
+    except:
+
+        total_incidents = 0
+        critical_incidents = 0
+        recent_action = "NONE"
+        cluster_health = "HEALTHY"
+
+    return jsonify({
+        "total_incidents": total_incidents,
+        "critical_incidents": critical_incidents,
+        "recent_action": recent_action,
+        "cluster_health": cluster_health
+    })
+
+
+# =========================
+# RUN
+# =========================
+
+if __name__ == "__main__":
+
+    app.run(
+        host="0.0.0.0",
+        port=5000,
+        debug=True
+    )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

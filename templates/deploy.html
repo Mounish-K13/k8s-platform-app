@@ -1,0 +1,339 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Deploy Application</title>
+
+<style>
+
+body{
+    margin:0;
+    background:#F5F5DC;
+    font-family:Arial,sans-serif;
+}
+
+/* Navbar */
+
+.navbar{
+    background:#2E8B57;
+    padding:15px;
+    text-align:center;
+}
+
+.navbar a{
+    color:white;
+    text-decoration:none;
+    margin:0 20px;
+    font-size:18px;
+    font-weight:bold;
+}
+
+.navbar a:hover{
+    color:#F5F5DC;
+}
+
+/* Container */
+
+.container{
+    width:700px;
+    margin:auto;
+    margin-top:50px;
+    background:white;
+    padding:30px;
+    border-radius:20px;
+    box-shadow:0px 0px 15px rgba(0,0,0,0.2);
+}
+
+h1{
+    color:#2E8B57;
+    text-align:center;
+}
+
+.subtitle{
+    text-align:center;
+    color:gray;
+    margin-bottom:30px;
+}
+
+label{
+    display:block;
+    margin-top:15px;
+    font-weight:bold;
+}
+
+input,
+select{
+    width:100%;
+    padding:12px;
+    margin-top:8px;
+    border:1px solid #ccc;
+    border-radius:10px;
+    box-sizing:border-box;
+}
+
+input[type="file"]{
+    background:#f9f9f9;
+}
+
+/* Button */
+
+button{
+    width:100%;
+    padding:15px;
+    margin-top:25px;
+    border:none;
+    border-radius:10px;
+    background:#2E8B57;
+    color:white;
+    font-size:18px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#256d46;
+}
+
+/* Info Box */
+
+.info{
+    margin-top:25px;
+    background:#ecfdf5;
+    border-left:5px solid #2E8B57;
+    padding:15px;
+    border-radius:10px;
+}
+
+.footer{
+    text-align:center;
+    margin-top:20px;
+    color:#666;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+    <a href="/dashboard-ui">Dashboard</a>
+    <a href="/deploy">Deploy</a>
+    <a href="/monitoring">Monitoring</a>
+    <a href="/incidents">Incidents</a>
+    <a href="/recommendations">AI Recommendations</a>
+</div>
+
+<div class="container">
+
+    <h1>🚀 Deploy Application</h1>
+
+    <p class="subtitle">
+        Upload your application and deploy it to Kubernetes
+    </p>
+
+    <form
+        action="/upload"
+        method="post"
+        enctype="multipart/form-data"
+    >
+
+        <label>Application Name</label>
+        <input
+            type="text"
+            name="appname"
+            placeholder="Enter Application Name"
+            required
+        >
+
+        <label>Project Type</label>
+
+        <select name="project_type">
+
+            <option>MERN Stack</option>
+
+            <option>Node.js</option>
+
+            <option>React</option>
+
+            <option>Python Flask</option>
+
+            <option>Java Spring Boot</option>
+
+        </select>
+
+        <label>Version</label>
+
+        <input
+            type="text"
+            name="version"
+            placeholder="v1.0.0"
+        >
+
+        <label>Upload ZIP File</label>
+
+        <input
+            type="file"
+            name="source"
+            accept=".zip"
+            required
+        >
+
+        <button type="submit">
+            Deploy Application
+        </button>
+
+    </form>
+
+    <div class="info">
+
+        <h3>Supported Projects</h3>
+
+        <ul>
+            <li>MERN Stack Projects</li>
+            <li>Node.js Applications</li>
+            <li>React Frontend Projects</li>
+            <li>Python Flask Applications</li>
+            <li>Java Spring Boot Applications</li>
+        </ul>
+
+    </div>
+
+</div>
+
+<div class="footer">
+    AI-Powered Self-Healing Kubernetes Platform
+</div>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
